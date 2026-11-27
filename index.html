@@ -1284,6 +1284,103 @@
           </ol>
         </div>
 
+        <div class="card">
+          <h2>🔗 Como conectar o Git local ao GitHub</h2>
+          <p>Para enviar um projeto existente no computador para o GitHub, siga estes passos no terminal:</p>
+
+          <div class="comparison-grid">
+            <div class="comp-box">
+              <h3>1. Entre na pasta do projeto</h3>
+              <p><code>cd caminho/do/projeto</code></p>
+              <p style="margin-top: 0.5rem; color: var(--text-muted);">Use o terminal na pasta que contém o <code>index.html</code> ou os arquivos do projeto.</p>
+            </div>
+            <div class="comp-box">
+              <h3>2. Inicialize o Git, se necessário</h3>
+              <p><code>git init</code></p>
+              <p style="margin-top: 0.5rem; color: var(--text-muted);">Este comando cria o controle de versão local dentro da pasta.</p>
+            </div>
+            <div class="comp-box">
+              <h3>3. Prepare e registre os arquivos</h3>
+              <p><code>git add .</code></p>
+              <p style="margin-top: 0.5rem;"><code>git commit -m "Primeiro commit"</code></p>
+            </div>
+            <div class="comp-box">
+              <h3>4. Crie o repositório no GitHub</h3>
+              <p>Acesse <strong>github.com → New repository</strong>.</p>
+              <p style="margin-top: 0.5rem; color: var(--text-muted);">Escolha o mesmo nome do projeto. Não marque opções de README, licença ou <code>.gitignore</code> se elas já existirem localmente.</p>
+            </div>
+          </div>
+
+          <div class="terminal-window" style="margin-top: 1rem;">
+            <div class="terminal-header">
+              <div class="window-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+              <span>bash — conectar projeto ao GitHub</span>
+            </div>
+            <div class="terminal-body" style="min-height: 220px;">
+              <div class="term-line"><span class="term-prompt">$</span> cd caminho/do/projeto</div>
+              <div class="term-line"><span class="term-prompt">$</span> git init</div>
+              <div class="term-line"><span class="term-prompt">$</span> git add .</div>
+              <div class="term-line"><span class="term-prompt">$</span> git commit -m "Primeiro commit"</div>
+              <div class="term-line term-success"># Copie a URL HTTPS do repositório criado no GitHub</div>
+              <div class="term-line"><span class="term-prompt">$</span> git remote add origin https://github.com/usuario/repositorio.git</div>
+              <div class="term-line"><span class="term-prompt">$</span> git branch -M main</div>
+              <div class="term-line"><span class="term-prompt">$</span> git push -u origin main</div>
+            </div>
+          </div>
+
+          <div class="comparison-grid" style="margin-top: 1rem;">
+            <div class="comp-box bad">
+              <h3>❌ Pular a origem remota</h3>
+              <p>Sem <code>git remote add origin</code>, o Git não sabe para qual repositório do GitHub enviar o projeto.</p>
+            </div>
+            <div class="comp-box good">
+              <h3>✅ Conferir a conexão</h3>
+              <p><code>git remote -v</code></p>
+              <p style="margin-top: 0.5rem;">O resultado deve mostrar URLs de <strong>fetch</strong> e <strong>push</strong> terminadas em <code>.git</code>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>🔐 Autenticação no GitHub</h2>
+          <p>O GitHub não aceita mais a senha da conta em operações Git realizadas pelo terminal. Use uma destas opções:</p>
+          <ul style="margin: 0.75rem 0 0 1.25rem; display: flex; flex-direction: column; gap: 0.55rem;">
+            <li><strong>GitHub CLI:</strong> execute <code>gh auth login</code> e siga as instruções do navegador.</li>
+            <li><strong>Personal Access Token:</strong> crie um token clássico ou fine-grained no GitHub e use-o como senha quando solicitado.</li>
+            <li><strong>SSH:</strong> configure uma chave SSH, copie a chave pública para o GitHub e use uma URL como <code>git@github.com:usuario/repositorio.git</code>.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>🚀 Comandos do dia a dia depois da conexão</h2>
+          <table class="cheat-table">
+            <thead>
+              <tr>
+                <th>Comando</th>
+                <th>Uso</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>git remote -v</code></td>
+                <td>Exibe os repositórios remotos conectados.</td>
+              </tr>
+              <tr>
+                <td><code>git status</code></td>
+                <td>Mostra alterações locais antes do próximo commit.</td>
+              </tr>
+              <tr>
+                <td><code>git pull</code></td>
+                <td>Busca e integra alterações existentes no GitHub.</td>
+              </tr>
+              <tr>
+                <td><code>git push</code></td>
+                <td>Envia novos commits locais para o GitHub.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
         <div class="module-footer">
           <button class="btn btn-outline" onclick="goToStep(4)">← Voltar</button>
           <button class="btn btn-primary" onclick="completeAndNext(5)">Ir para o Desafio Final →</button>
