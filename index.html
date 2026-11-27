@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Curso Prático: Fluxo de Trabalho do Git & GitHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #0f172a;
+      --bg-sidebar: #111827;
+      --bg-card: #1e293b;
+      --bg-card-hover: #263349;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --gold: #eab308;
+      --terminal-bg: #090d16;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header & Progress */
+    header {
+      background-color: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .progress-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 180px;
+    }
+
+    .progress-bar-bg {
+      flex: 1;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      transition: width 0.4s ease;
+    }
+
+    .progress-text {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-success {
+      background-color: var(--success);
+      color: #052e16;
+    }
+
+    .btn-success:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #facc15, #eab308);
+      color: #1e1b04;
+      font-weight: 700;
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--bg-card-hover);
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.7rem;
+      font-size: 0.8rem;
+    }
+
+    /* Layout */
+    .app-container {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      flex: 1;
+    }
+
+    aside {
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .sidebar-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+      padding: 0 0.75rem 0.5rem;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 0.85rem;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+    }
+
+    .nav-item.active {
+      background-color: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.4);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .step-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: #1e293b;
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .nav-item.active .step-dot {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .nav-item.completed .step-dot {
+      background-color: var(--success);
+      border-color: var(--success);
+      color: #052e16;
+    }
+
+    /* Main Content */
+    main {
+      padding: 2rem;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .module-section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .module-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .module-tag {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #60a5fa;
+      background: rgba(59, 130, 246, 0.15);
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      margin-bottom: 0.65rem;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+
+    .lead {
+      color: var(--text-muted);
+      font-size: 1.02rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .comp-box {
+      padding: 1.1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.55);
+    }
+
+    .comp-box.bad {
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .comp-box.good {
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .comp-box h3 {
+      font-size: 0.92rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .file-list {
+      list-style: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      color: var(--text-muted);
+    }
+
+    /* Interactive Simulator Split */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .terminal-window {
+      background-color: var(--terminal-bg);
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .terminal-header {
+      background-color: #161e2e;
+      padding: 0.55rem 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #1e293b;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .window-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-green { background: #10b981; }
+
+    .terminal-body {
+      padding: 1rem;
+      font-size: 0.82rem;
+      min-height: 185px;
+      max-height: 240px;
+      overflow-y: auto;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .term-line {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .term-prompt {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .term-success { color: #34d399; }
+    .term-danger { color: #f87171; }
+    .term-muted { color: #64748b; }
+
+    .terminal-input-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 0.9rem;
+      background-color: #0d1320;
+      border-top: 1px solid #1e293b;
+    }
+
+    .terminal-input-row input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    .quick-cmds {
+      padding: 0.6rem 0.9rem;
+      background-color: #111827;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .cmd-chip {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #93c5fd;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cmd-chip:hover {
+      background: #2563eb;
+      color: #fff;
+      border-color: #3b82f6;
+    }
+
+    /* Visual Stage Box */
+    .visual-stage {
+      background-color: #0f172a;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      min-height: 240px;
+    }
+
+    .folder-box {
+      background: #1e293b;
+      border: 2px solid #475569;
+      border-radius: 12px;
+      padding: 1.25rem 1.75rem;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .folder-box.initialized {
+      border-color: var(--success);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.18);
+    }
+
+    .git-badge {
+      display: inline-block;
+      margin-top: 0.6rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #334155;
+      color: var(--text-muted);
+    }
+
+    .folder-box.initialized .git-badge {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    /* Status files */
+    .status-files {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      text-align: left;
+    }
+
+    .status-file {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 0.85rem;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      border: 1px solid;
+      transition: all 0.25s ease;
+    }
+
+    .status-file.untracked {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .status-file.staged {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    /* Timeline Commits */
+    .commit-timeline {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      text-align: left;
+    }
+
+    .commit-node {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+    }
+
+    .commit-hash {
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    /* Cloud Sync */
+    .sync-diagram {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      width: 100%;
+      gap: 0.75rem;
+    }
+
+    .sync-node {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      padding: 0.9rem;
+      border-radius: 10px;
+      flex: 1;
+    }
+
+    .sync-node.synced {
+      border-color: var(--success);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .sync-arrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    .sync-arrow.active {
+      color: var(--success);
+    }
+
+    /* Quiz */
+    .quiz-item {
+      margin-bottom: 1.35rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quiz-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 0.65rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem;
+    }
+
+    .quiz-opt {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--primary);
+    }
+
+    .quiz-opt.correct {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--success);
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+
+    .quiz-opt.wrong {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    /* Certificate Generator Box in Module 5 */
+    .cert-generator-card {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+      border: 1px solid rgba(234, 179, 8, 0.45);
+    }
+
+    .cert-form-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .cert-form-row input {
+      flex: 1;
+      min-width: 240px;
+      padding: 0.65rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .cert-form-row input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    /* Footer Navigation */
+    .module-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 820px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 1.5rem;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.85rem;
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Visual Certificate Paper */
+    .certificate-paper {
+      background: #fffbeb;
+      color: #1e293b;
+      border: 8px double #b45309;
+      border-radius: 8px;
+      padding: 2.25rem 2rem;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .cert-subtitle {
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #b45309;
+      margin-bottom: 0.4rem;
+    }
+
+    .cert-title {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 1rem;
+    }
+
+    .cert-student-name {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: #1d4ed8;
+      border-bottom: 2px solid #cbd5e1;
+      display: inline-block;
+      padding: 0.2rem 1.75rem;
+      margin: 0.65rem 0 1rem;
+    }
+
+    .cert-desc {
+      max-width: 580px;
+      margin: 0 auto 1.25rem;
+      font-size: 0.95rem;
+      color: #334155;
+    }
+
+    .cert-skills {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .cert-skill-pill {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .cert-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.8rem;
+      color: #475569;
+      text-align: left;
+    }
+
+    .cert-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    /* Cheat Sheet Table */
+    .cheat-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .cheat-table th, .cheat-table td {
+      padding: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .cheat-table th {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+
+    .cheat-table code {
+      font-family: 'JetBrains Mono', monospace;
+      background: #0f172a;
+      color: #60a5fa;
+      padding: 0.2rem 0.45rem;
+      border-radius: 5px;
+    }
+
+    @media (max-width: 820px) {
+      .app-container {
+        grid-template-columns: 1fr;
+      }
+      aside {
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 0.75rem;
+      }
+      .sidebar-title { display: none; }
+      .nav-item { white-space: nowrap; }
+      .lab-grid, .comparison-grid, .quiz-options {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #certificatePrintArea, #certificatePrintArea * { visibility: visible; }
+      #certificatePrintArea {
+        position: fixed;
+        inset: 0;
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span class="brand-badge">GIT 101</span>
+      <span>Fluxo de Trabalho do Git & GitHub</span>
+    </div>
+    <div class="header-actions">
+      <div class="progress-wrapper">
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+        <span class="progress-text" id="progressText">0% concluído</span>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="openModal('cheat')">Cola Rápida</button>
+      <button class="btn btn-gold btn-sm" onclick="openModal('cert')">Certificado</button>
+    </div>
+  </header>
+
+  <div class="app-container">
+    <aside>
+      <div class="sidebar-title">Módulos do Curso</div>
+      <button class="nav-item active" data-step="0" onclick="goToStep(0)">
+        <span class="step-dot">0</span>
+        <span>Introdução: O que é Git?</span>
+      </button>
+      <button class="nav-item" data-step="1" onclick="goToStep(1)">
+        <span class="step-dot">1</span>
+        <span>Etapa 1: git init</span>
+      </button>
+      <button class="nav-item" data-step="2" onclick="goToStep(2)">
+        <span class="step-dot">2</span>
+        <span>Etapa 2: git status & add</span>
+      </button>
+      <button class="nav-item" data-step="3" onclick="goToStep(3)">
+        <span class="step-dot">3</span>
+        <span>Etapa 3: git commit</span>
+      </button>
+      <button class="nav-item" data-step="4" onclick="goToStep(4)">
+        <span class="step-dot">4</span>
+        <span>Etapa 4: git push</span>
+      </button>
+      <button class="nav-item" data-step="5" onclick="goToStep(5)">
+        <span class="step-dot">5</span>
+        <span>Módulo GitHub: repositórios e colaboração</span>
+      </button>
+      <button class="nav-item" data-step="6" onclick="goToStep(6)">
+        <span class="step-dot">6</span>
+        <span>Desafio Final & Certificado</span>
+      </button>
+    </aside>
+
+    <main>
+      <!-- MÓDULO 0 -->
+      <section class="module-section active" id="step-0">
+        <span class="module-tag">MÓDULO 0 • CONCEITO FUNDAMENTAL</span>
+        <h1>A Máquina do Tempo dos Seus Projetos</h1>
+        <p class="lead">Antes de decorar comandos, entenda por que todo desenvolvedor usa Git no dia a dia.</p>
+
+        <div class="card">
+          <h2>🎮 A Analogia do Videogame</h2>
+          <p>Imagine jogar uma fase difícil sem poder salvar o progresso. Se você errar no final, perde tudo. O <strong>Git</strong> é o sistema de <em>Save Game</em> (pontos de salvamento) dentro do seu computador, enquanto o <strong>GitHub</strong> é a nuvem onde você guarda esses saves para nunca perder se o PC quebrar.</p>
+
+          <div class="comparison-grid">
+            <div class="comp-box bad">
+              <h3>❌ Sem o Git (O Caos das Pastas)</h3>
+              <ul class="file-list">
+                <li>📁 projeto_site/</li>
+                <li>📁 projeto_site_v2/</li>
+                <li>📁 projeto_site_final/</li>
+                <li>📁 projeto_site_final_agora_vai/</li>
+              </ul>
+            </div>
+            <div class="comp-box good">
+              <h3>✅ Com Git + GitHub (1 Pasta Organizada)</h3>
+              <ul class="file-list">
+                <li>📁 meu-projeto/ (pasta única)</li>
+                <li>🕒 Histórico de versões (Snapshots)</li>
+                <li>☁️ Backup sincronizado no GitHub</li>
+                <li>↩️ Volta no tempo com 1 comando</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="module-footer">
+          <span></span>
+          <button class="btn btn-primary" onclick="completeAndNext(0)">Começar Etapa 1: git init →</button>
+        </div>
+      </section>
+
+      <!-- MÓDULO 1 -->
+      <section class="module-section" id="step-1">
+        <span class="module-tag">ETAPA 1 DE 4 • INICIALIZAÇÃO</span>
+        <h1>Ligando o Git na Pasta (<code>git init</code>)</h1>
+        <p class="lead">O Git não vigia todas as pastas do seu computador por padrão. Você precisa ativá-lo dentro da pasta do seu projeto.</p>
+
+        <div class="card">
+          <h2>🧪 Laboratório Prático</h2>
+          <p>Digite <code>git init</code> no terminal abaixo (ou clique no botão de atalho) e veja a pasta comum ganhar o selo <code>.git</code>.</p>
+
+          <div class="lab-grid">
+            <div class="terminal-window">
+              <div class="terminal-header">
+                <div class="window-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+                <span>bash — ~/meu-projeto</span>
+              </div>
+              <div class="terminal-body" id="term-out-1">
+                <div class="term-line term-muted"># Pasta comum criada. O Git ainda não está ativo aqui.</div>
+              </div>
+              <div class="terminal-input-row">
+                <span class="term-prompt">$</span>
+                <input type="text" id="term-in-1" placeholder="Digite: git init" onkeydown="handleEnter(event, 1)" />
+                <button class="btn btn-primary btn-sm" onclick="runCmd(1)">Executar</button>
+              </div>
+              <div class="quick-cmds">
+                <span>Atalho:</span>
+                <button class="cmd-chip" onclick="fillAndRun(1, 'git init')">git init</button>
+              </div>
+            </div>
+
+            <div class="visual-stage">
+              <div class="folder-box" id="folder-1">
+                <div style="font-size: 2.4rem;">📁</div>
+                <div style="font-weight: 700; margin-top: 0.25rem;">meu-projeto/</div>
+                <div class="git-badge" id="git-badge-1">Sem repositório Git</div>
+              </div>
+              <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.85rem;" id="hint-1">
+                Aguardando execução de <code>git init</code>...
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="module-footer">
+          <button class="btn btn-outline" onclick="goToStep(0)">← Voltar</button>
+          <button class="btn btn-primary" onclick="completeAndNext(1)">Ir para Etapa 2: git status →</button>
+        </div>
+      </section>
+
+      <!-- MÓDULO 2 -->
+      <section class="module-section" id="step-2">
+        <span class="module-tag">ETAPA 2 DE 4 • DIAGNÓSTICO E SELEÇÃO</span>
+        <h1>O Raio-X da Pasta (<code>git status</code> & <code>git add</code>)</h1>
+        <p class="lead">Depois de criar ou editar arquivos, use <code>git status</code> para ver o que mudou. Arquivos em <strong>vermelho</strong> ainda não estão na caixa; use <code>git add .</code> para deixá-los <strong>verdes</strong> e prontos para salvar.</p>
+
+        <div class="card">
+          <h2>🧪 Laboratório Prático</h2>
+          <p>Teste <code>git status</code> primeiro, depois execute <code>git add .</code> e rode <code>git status</code> novamente para ver a transformação.</p>
+
+          <div class="lab-grid">
+            <div class="terminal-window">
+              <div class="terminal-header">
+                <div class="window-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+                <span>bash — ~/meu-projeto (main)</span>
+              </div>
+              <div class="terminal-body" id="term-out-2">
+                <div class="term-line term-muted"># Você criou index.html e style.css na pasta.</div>
+              </div>
+              <div class="terminal-input-row">
+                <span class="term-prompt">$</span>
+                <input type="text" id="term-in-2" placeholder="Digite: git status ou git add ." onkeydown="handleEnter(event, 2)" />
+                <button class="btn btn-primary btn-sm" onclick="runCmd(2)">Executar</button>
+              </div>
+              <div class="quick-cmds">
+                <span>Atalhos:</span>
+                <button class="cmd-chip" onclick="fillAndRun(2, 'git status')">git status</button>
+                <button class="cmd-chip" onclick="fillAndRun(2, 'git add .')">git add .</button>
+              </div>
+            </div>
+
+            <div class="visual-stage">
+              <div class="status-files" id="status-files-box">
+                <div class="status-file untracked" id="file-html">
+                  <span>📄 index.html</span>
+                  <span>● Não preparado (Vermelho)</span>
+                </div>
+                <div class="status-file untracked" id="file-css">
+                  <span>🎨 style.css</span>
+                  <span>● Não preparado (Vermelho)</span>
+                </div>
+              </div>
+              <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.9rem;" id="hint-2">
+                Use <code>git add .</code> para colocar os arquivos na área de preparação.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="module-footer">
+          <button class="btn btn-outline" onclick="goToStep(1)">← Voltar</button>
+          <button class="btn btn-primary" onclick="completeAndNext(2)">Ir para Etapa 3: git commit →</button>
+        </div>
+      </section>
+
+      <!-- MÓDULO 3 -->
+      <section class="module-section" id="step-3">
+        <span class="module-tag">ETAPA 3 DE 4 • SNAPSHOT LOCAL</span>
+        <h1>Tirando uma "Foto" do Projeto (<code>git commit</code>)</h1>
+        <p class="lead">Com os arquivos verdes e preparados, o comando <code>git commit -m "sua mensagem"</code> registra um retrato permanente na linha do tempo do seu computador.</p>
+
+        <div class="card">
+          <h2>🧪 Laboratório Prático</h2>
+          <p>Execute um commit com uma mensagem descritiva para gerar um ponto na linha do tempo local.</p>
+
+          <div class="lab-grid">
+            <div class="terminal-window">
+              <div class="terminal-header">
+                <div class="window-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+                <span>bash — ~/meu-projeto (main)</span>
+              </div>
+              <div class="terminal-body" id="term-out-3">
+                <div class="term-line term-muted"># Arquivos preparados. Pronto para criar o snapshot!</div>
+              </div>
+              <div class="terminal-input-row">
+                <span class="term-prompt">$</span>
+                <input type="text" id="term-in-3" placeholder='git commit -m "Cria pagina inicial"' onkeydown="handleEnter(event, 3)" />
+                <button class="btn btn-primary btn-sm" onclick="runCmd(3)">Executar</button>
+              </div>
+              <div class="quick-cmds">
+                <span>Atalhos:</span>
+                <button class="cmd-chip" onclick="fillAndRun(3, 'git commit -m &quot;Cria pagina inicial&quot;')">git commit -m "Cria pagina inicial"</button>
+                <button class="cmd-chip" onclick="fillAndRun(3, 'git commit -m &quot;Adiciona estilos CSS&quot;')">git commit -m "Adiciona estilos CSS"</button>
+              </div>
+            </div>
+
+            <div class="visual-stage">
+              <div class="commit-timeline" id="commit-timeline">
+                <div style="font-size: 0.82rem; color: var(--text-muted);" id="empty-commits">
+                  Nenhum snapshot salvo ainda. Rode <code>git commit -m "..."</code>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="module-footer">
+          <button class="btn btn-outline" onclick="goToStep(2)">← Voltar</button>
+          <button class="btn btn-primary" onclick="completeAndNext(3)">Ir para Etapa 4: git push →</button>
+        </div>
+      </section>
+
+      <!-- MÓDULO 4 -->
+      <section class="module-section" id="step-4">
+        <span class="module-tag">ETAPA 4 DE 4 • NUVEM REMOTA</span>
+        <h1>Enviando para o GitHub (<code>git push</code>)</h1>
+        <p class="lead">Até aqui, seus commits existem apenas no seu HD. O comando <code>git push</code> empurra suas fotos locais pela internet para o seu repositório no GitHub.</p>
+
+        <div class="card">
+          <h2>🧪 Laboratório Prático</h2>
+          <p>Envie seus commits locais para a nuvem executando <code>git push</code>.</p>
+
+          <div class="lab-grid">
+            <div class="terminal-window">
+              <div class="terminal-header">
+                <div class="window-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+                <span>bash — ~/meu-projeto (main)</span>
+              </div>
+              <div class="terminal-body" id="term-out-4">
+                <div class="term-line term-muted"># 1 commit local pronto para envio ao GitHub.</div>
+              </div>
+              <div class="terminal-input-row">
+                <span class="term-prompt">$</span>
+                <input type="text" id="term-in-4" placeholder="Digite: git push" onkeydown="handleEnter(event, 4)" />
+                <button class="btn btn-primary btn-sm" onclick="runCmd(4)">Executar</button>
+              </div>
+              <div class="quick-cmds">
+                <span>Atalho:</span>
+                <button class="cmd-chip" onclick="fillAndRun(4, 'git push')">git push</button>
+              </div>
+            </div>
+
+            <div class="visual-stage">
+              <div class="sync-diagram">
+                <div class="sync-node synced">
+                  <div style="font-size: 1.6rem;">💻</div>
+                  <div style="font-weight: 700; font-size: 0.85rem;">Seu PC</div>
+                  <div style="font-size: 0.72rem; color: #6ee7b7;">Commits locais OK</div>
+                </div>
+                <div class="sync-arrow" id="sync-arrow">•••▶</div>
+                <div class="sync-node" id="cloud-node">
+                  <div style="font-size: 1.6rem;">☁️</div>
+                  <div style="font-weight: 700; font-size: 0.85rem;">GitHub</div>
+                  <div style="font-size: 0.72rem; color: var(--text-muted);" id="cloud-status">Aguardando push</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="module-footer">
+          <button class="btn btn-outline" onclick="goToStep(3)">← Voltar</button>
+          <button class="btn btn-primary" onclick="completeAndNext(4)">Ir para o módulo de GitHub →</button>
+        </div>
+      </section>
+
+      <!-- MÓDULO 5 -->
+      <section class="module-section" id="step-5">
+        <span class="module-tag">MÓDULO 5 • PLATAFORMA ONLINE</span>
+        <h1>GitHub: o repositório remoto e a colaboração</h1>
+        <p class="lead">O Git é o sistema de controle de versão. O GitHub é uma plataforma online que hospeda repositórios Git e reúne ferramentas para compartilhar, revisar e colaborar em projetos.</p>
+
+        <div class="card">
+          <h2>☁️ O que existe no GitHub?</h2>
+          <div class="comparison-grid">
+            <div class="comp-box good">
+              <h3>Repositório</h3>
+              <p>É o local remoto onde ficam os arquivos e todo o histórico de commits do projeto.</p>
+            </div>
+            <div class="comp-box good">
+              <h3>Perfil e organização</h3>
+              <p>Seu perfil mostra projetos e contribuições. Organizações reúnem equipes e vários repositórios.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>🔄 Como o GitHub entra no fluxo</h2>
+          <div class="sync-diagram">
+            <div class="sync-node">
+              <div style="font-size: 1.6rem;">💻</div>
+              <div style="font-weight: 700; font-size: 0.85rem;">Seu computador</div>
+              <div style="font-size: 0.72rem; color: var(--text-muted);">git commit</div>
+            </div>
+            <div class="sync-arrow active">git push →</div>
+            <div class="sync-node synced">
+              <div style="font-size: 1.6rem;">🐙</div>
+              <div style="font-weight: 700; font-size: 0.85rem;">GitHub</div>
+              <div style="font-size: 0.72rem; color: #6ee7b7;">Repositório remoto</div>
+            </div>
+          </div>
+          <p style="margin-top: 1rem; color: var(--text-muted);">O Git e o GitHub não são o mesmo produto: o Git funciona localmente e o GitHub oferece hospedagem remota, acesso pelo navegador e colaboração.</p>
+        </div>
+
+        <div class="card">
+          <h2>🧭 Principais recursos para iniciantes</h2>
+          <div class="comparison-grid">
+            <div class="comp-box">
+              <h3><code>Clone</code></h3>
+              <p>Cria uma cópia local de um repositório remoto com todo o histórico.</p>
+              <p style="margin-top: 0.5rem;"><code>git clone URL</code></p>
+            </div>
+            <div class="comp-box">
+              <h3><code>Fork</code></h3>
+              <p>Cria uma cópia do repositório na sua própria conta para experimentar sem alterar o projeto original.</p>
+            </div>
+            <div class="comp-box">
+              <h3><code>Branch</code></h3>
+              <p>Uma linha separada de desenvolvimento usada para implementar uma funcionalidade ou correção.</p>
+            </div>
+            <div class="comp-box">
+              <h3><code>Pull Request</code></h3>
+              <p>Proposta para revisar e incorporar mudanças de uma branch em outra, normalmente na branch principal.</p>
+            </div>
+            <div class="comp-box">
+              <h3><code>Issue</code></h3>
+              <p>Serve para registrar tarefas, bugs, ideias e discussões relacionadas ao projeto.</p>
+            </div>
+            <div class="comp-box">
+              <h3><code>README</code></h3>
+              <p>A página principal do repositório. Apresenta o projeto, a instalação, o uso e como contribuir.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>✅ Primeiro repositório no GitHub</h2>
+          <ol style="margin-left: 1.25rem; display: flex; flex-direction: column; gap: 0.55rem;">
+            <li>Crie uma conta ou acesse sua conta no GitHub.</li>
+            <li>Clique em <strong>New repository</strong>, escolha o nome e defina público ou privado.</li>
+            <li>Para um projeto já iniciado no computador, adicione o endereço remoto: <code>git remote add origin URL</code>.</li>
+            <li>Confira o remoto com <code>git remote -v</code> e envie a branch principal com <code>git push -u origin main</code>.</li>
+            <li>Abra o repositório no navegador e compartilhe o código, os commits e o README.</li>
+          </ol>
+        </div>
+
+        <div class="module-footer">
+          <button class="btn btn-outline" onclick="goToStep(4)">← Voltar</button>
+          <button class="btn btn-primary" onclick="completeAndNext(5)">Ir para o Desafio Final →</button>
+        </div>
+      </section>
+
+      <!-- MÓDULO 6 -->
+      <section class="module-section" id="step-6">
+        <span class="module-tag">MÓDULO 6 • VALIDAÇÃO & CERTIFICAÇÃO</span>
+        <h1>Desafio Final & Emissão de Certificado</h1>
+        <p class="lead">Teste seus conhecimentos nas 4 perguntas abaixo e gere seu certificado oficial de conclusão em PNG.</p>
+
+        <div class="card">
+          <h2>📝 Quiz Rápido</h2>
+
+          <div class="quiz-item">
+            <div class="quiz-q">1. Qual comando transforma uma pasta comum do computador em um repositório Git pela primeira vez?</div>
+            <div class="quiz-options">
+              <button class="quiz-opt" onclick="answerQuiz(this, false)">git push</button>
+              <button class="quiz-opt" onclick="answerQuiz(this, true)">git init</button>
+              <button class="quiz-opt" onclick="answerQuiz(this, false)">git status</button>
+              <button class="quiz-opt" onclick="answerQuiz(this, false)">git commit</button>
+            </div>
+          </div>
+
+          <div class="quiz-item">
+            <div class="quiz-q">2. No resultado do <code>git status</code>, o que significam os arquivos listados em vermelho?</div>
+            <div class="quiz-options">
+              <button class="quiz-opt" onclick="answerQuiz(this, true)">Foram modificados, mas ainda não foram preparados com git add</button>
+              <button class="quiz-opt" onclick="answerQuiz(this, false)">Já foram enviados para o GitHub</button>
+              <button class="quiz-opt" onclick="answerQuiz(this, false)">Estão corrompidos e precisam ser apagados</button>
+              <button class="quiz-opt" onclick="answerQuiz(this, false)">Já estão dentro do commit final</button>
+            </div>
+          </div>
+
+          <div class="quiz-item">
+            <div class="quiz-q">3. Qual comando salva um snapshot (retrato) permanente no histórico local do seu computador?</div>
+            <div class="quiz-options">
+              <button class="quiz-opt" onclick="answerQuiz(this, false)">git status -m "mensagem"</button>
+              <button class="quiz-opt" onclick="answerQuiz(this, false)">git init -m "mensagem"</button>
+              <button class="quiz-opt" onclick="answerQuiz(this, true)">git commit -m "mensagem"</button>
+              <button class="quiz-opt" onclick="answerQuiz(this, false)">git cloud -m "mensagem"</button>
+            </div>
+          </div>
+
+          <div class="quiz-item">
+            <div class="quiz-q">4. Qual é a função do comando <code>git push</code>?</div>
+            <div class="quiz-options">
+              <button class="quiz-opt" onclick="answerQuiz(this, false)">Apagar o histórico do projeto</button>
+              <button class="quiz-opt" onclick="answerQuiz(this, false)">Criar uma pasta oculta .git</button>
+              <button class="quiz-opt" onclick="answerQuiz(this, false)">Listar arquivos modificados</button>
+              <button class="quiz-opt" onclick="answerQuiz(this, true)">Enviar os commits locais para o repositório remoto no GitHub</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card cert-generator-card">
+          <h2>🏆 Emitir Certificado de Conclusão</h2>
+          <p style="color: var(--text-muted); font-size: 0.92rem;">Digite seu nome completo abaixo para personalizar, visualizar e baixar seu certificado em alta resolução (PNG).</p>
+          <div class="cert-form-row">
+            <input type="text" id="studentNameInput" placeholder="Digite seu nome completo (ex: Ana Paula Souza)" />
+            <button class="btn btn-gold" onclick="generateCertificateFromInput()">Gerar Certificado</button>
+          </div>
+        </div>
+
+        <div class="module-footer">
+          <button class="btn btn-outline" onclick="goToStep(5)">← Voltar</button>
+          <button class="btn btn-success" onclick="markComplete(6)">Concluir Curso ✓</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL CERTIFICADO & COLA RÁPIDA -->
+  <div class="modal-backdrop" id="mainModal" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-box">
+      <div class="modal-top">
+        <div class="modal-tabs">
+          <button class="tab-btn active" id="tab-cert-btn" onclick="switchModalTab('cert')">🏆 Certificado Oficial</button>
+          <button class="tab-btn" id="tab-cheat-btn" onclick="switchModalTab('cheat')">📋 Cola Rápida (Comandos)</button>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">Fechar ✕</button>
+      </div>
+
+      <!-- TAB CERTIFICADO -->
+      <div id="tab-cert-content">
+        <div style="display: flex; gap: 0.6rem; margin-bottom: 1rem; flex-wrap: wrap;">
+          <input type="text" id="modalNameInput" placeholder="Seu nome completo no certificado..." style="flex:1; min-width: 220px; padding: 0.5rem 0.8rem; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-family: inherit;" oninput="syncCertName(this.value)" />
+          <button class="btn btn-gold btn-sm" onclick="downloadCertificatePNG()">⬇ Baixar Certificado (PNG)</button>
+          <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Imprimir / PDF</button>
+        </div>
+
+        <div class="certificate-paper" id="certificatePrintArea">
+          <div class="cert-subtitle">Certificado de Conclusão • Curso Prático</div>
+          <div class="cert-title">Fluxo de Trabalho do Git & GitHub</div>
+          <p style="font-size: 0.9rem; color: #475569;">Certificamos que</p>
+          <div class="cert-student-name" id="certDisplayName">Estudante de Tecnologia</div>
+          <p class="cert-desc">
+            concluiu com êxito o treinamento prático sobre controle de versão distribuído, dominando as 4 etapas essenciais do Git e os conceitos fundamentais do GitHub.
+          </p>
+          <div class="cert-skills">
+            <span class="cert-skill-pill">1. git init</span>
+            <span class="cert-skill-pill">2. git status & add</span>
+            <span class="cert-skill-pill">3. git commit</span>
+            <span class="cert-skill-pill">4. git push</span>
+            <span class="cert-skill-pill">5. GitHub</span>
+          </div>
+          <div class="cert-footer">
+            <div>
+              <strong>Data de Emissão:</strong><br />
+              <span id="certDate"></span>
+            </div>
+            <div style="text-align: center;">
+              <span style="font-size: 1.5rem;">🏅</span><br />
+              <strong>Selo Verificado</strong>
+            </div>
+            <div style="text-align: right;">
+              <strong>Código de Validação:</strong><br />
+              <span id="certCode" style="font-family: 'JetBrains Mono', monospace;"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB COLA RÁPIDA -->
+      <div id="tab-cheat-content" style="display: none;">
+        <table class="cheat-table">
+          <thead>
+            <tr>
+              <th>Etapa</th>
+              <th>Comando</th>
+              <th>O que faz na prática</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Inicializar</strong></td>
+              <td><code>git init</code></td>
+              <td>Ativa o Git dentro da pasta do projeto (rode apenas 1 vez por projeto).</td>
+            </tr>
+            <tr>
+              <td><strong>2. Diagnosticar</strong></td>
+              <td><code>git status</code></td>
+              <td>Mostra quais arquivos foram criados ou alterados (vermelho = pendente, verde = pronto).</td>
+            </tr>
+            <tr>
+              <td><strong>2.1 Preparar</strong></td>
+              <td><code>git add .</code></td>
+              <td>Coloca todos os arquivos modificados na caixa para entrar no próximo commit.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Salvar Local</strong></td>
+              <td><code>git commit -m "msg"</code></td>
+              <td>Tira uma foto (snapshot) permanente da versão no histórico do seu computador.</td>
+            </tr>
+            <tr>
+              <td><strong>4. Enviar Nuvem</strong></td>
+              <td><code>git push</code></td>
+              <td>Envia todos os seus commits locais para o seu repositório no GitHub.</td>
+            </tr>
+            <tr>
+              <td><strong>GitHub: conectar</strong></td>
+              <td><code>git remote add origin URL</code></td>
+              <td>Associa o repositório local ao repositório remoto hospedado no GitHub.</td>
+            </tr>
+            <tr>
+              <td><strong>GitHub: baixar</strong></td>
+              <td><code>git clone URL</code></td>
+              <td>Cria uma cópia local completa de um repositório remoto.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const completedSteps = new Set();
+    let currentStep = 0;
+    let commitCount = 0;
+    const validationCode = 'GIT-' + Math.random().toString(36).substring(2, 8).toUpperCase() + '-2026';
+
+    // Inicializa data e código do certificado
+    document.getElementById('certDate').textContent = new Date().toLocaleDateString('pt-BR', {
+      day: '2-digit', month: 'long', year: 'numeric'
+    });
+    document.getElementById('certCode').textContent = validationCode;
+
+    function goToStep(stepIndex) {
+      currentStep = stepIndex;
+      document.querySelectorAll('.module-section').forEach((sec, idx) => {
+        sec.classList.toggle('active', idx === stepIndex);
+      });
+      document.querySelectorAll('.nav-item').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === stepIndex);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function markComplete(stepIndex) {
+      completedSteps.add(stepIndex);
+      const navBtn = document.querySelector(`.nav-item[data-step="${stepIndex}"]`);
+      if (navBtn) navBtn.classList.add('completed');
+      updateProgress();
+    }
+
+    function completeAndNext(stepIndex) {
+      markComplete(stepIndex);
+      if (stepIndex < 6) goToStep(stepIndex + 1);
+    }
+
+    function updateProgress() {
+      const pct = Math.round((completedSteps.size / 7) * 100);
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('progressText').textContent = `${pct}% concluído`;
+    }
+
+    // Simulador de Terminal
+    function handleEnter(e, labId) {
+      if (e.key === 'Enter') runCmd(labId);
+    }
+
+    function fillAndRun(labId, cmd) {
+      const input = document.getElementById(`term-in-${labId}`);
+      input.value = cmd;
+      runCmd(labId);
+    }
+
+    function appendTermLine(labId, htmlText) {
+      const out = document.getElementById(`term-out-${labId}`);
+      const div = document.createElement('div');
+      div.className = 'term-line';
+      div.innerHTML = htmlText;
+      out.appendChild(div);
+      out.scrollTop = out.scrollHeight;
+    }
+
+    function runCmd(labId) {
+      const input = document.getElementById(`term-in-${labId}`);
+      const raw = input.value.trim();
+      if (!raw) return;
+      input.value = '';
+
+      appendTermLine(labId, `<span class="term-prompt">$</span> ${escapeHtml(raw)}`);
+
+      if (labId === 1) {
+        if (raw === 'git init') {
+          appendTermLine(1, `<span class="term-success">Initialized empty Git repository in ~/meu-projeto/.git/</span>`);
+          document.getElementById('folder-1').classList.add('initialized');
+          document.getElementById('git-badge-1').textContent = '✓ Repositório Git Ativo (.git)';
+          document.getElementById('hint-1').innerHTML = 'Perfeito! A pasta oculta <code>.git</code> foi criada.';
+          markComplete(1);
+        } else {
+          appendTermLine(1, `<span class="term-danger">Comando não esperado nesta etapa. Tente: git init</span>`);
+        }
+      }
+
+      if (labId === 2) {
+        if (raw === 'git status') {
+          const isStaged = document.getElementById('file-html').classList.contains('staged');
+          if (!isStaged) {
+            appendTermLine(2, `<span class="term-danger">Untracked files:\n  index.html\n  style.css</span>\n(use "git add ." para preparar)`);
+          } else {
+            appendTermLine(2, `<span class="term-success">Changes to be committed:\n  new file: index.html\n  new file: style.css</span>`);
+          }
+        } else if (raw === 'git add .' || raw === 'git add --all') {
+          appendTermLine(2, `<span class="term-success">Arquivos adicionados à área de preparação (Stage).</span>`);
+          ['file-html', 'file-css'].forEach(id => {
+            const el = document.getElementById(id);
+            el.classList.remove('untracked');
+            el.classList.add('staged');
+            el.lastElementChild.textContent = '✓ Pronto para commit (Verde)';
+          });
+          document.getElementById('hint-2').innerHTML = 'Agora rode <code>git status</code> para confirmar que ficaram verdes!';
+          markComplete(2);
+        } else {
+          appendTermLine(2, `<span class="term-danger">Tente: git status ou git add .</span>`);
+        }
+      }
+
+      if (labId === 3) {
+        if (raw.startsWith('git commit -m')) {
+          const match = raw.match(/["'](.+?)["']/);
+          const msg = match ? match[1] : 'Atualização do projeto';
+          commitCount++;
+          const hash = Math.random().toString(16).substring(2, 9);
+          appendTermLine(3, `<span class="term-success">[main ${hash}] ${escapeHtml(msg)}\n 2 files changed, 48 insertions(+)</span>`);
+
+          const emptyMsg = document.getElementById('empty-commits');
+          if (emptyMsg) emptyMsg.remove();
+
+          const timeline = document.getElementById('commit-timeline');
+          const node = document.createElement('div');
+          node.className = 'commit-node';
+          node.innerHTML = `<span class="commit-hash">${hash}</span><span>${escapeHtml(msg)}</span>`;
+          timeline.prepend(node);
+          markComplete(3);
+        } else {
+          appendTermLine(3, `<span class="term-danger">Use o formato: git commit -m "Sua mensagem"</span>`);
+        }
+      }
+
+      if (labId === 4) {
+        if (raw === 'git push' || raw.startsWith('git push ')) {
+          appendTermLine(4, `<span class="term-success">Enumerating objects: 5, done.\nWriting objects: 100% (5/5), done.\nTo https://github.com/usuario/meu-projeto.git\n * [new branch] main -> main</span>`);
+          document.getElementById('sync-arrow').classList.add('active');
+          document.getElementById('sync-arrow').textContent = '═══▶ ✓';
+          const cloud = document.getElementById('cloud-node');
+          cloud.classList.add('synced');
+          document.getElementById('cloud-status').style.color = '#6ee7b7';
+          document.getElementById('cloud-status').textContent = 'Código sincronizado!';
+          markComplete(4);
+        } else {
+          appendTermLine(4, `<span class="term-danger">Tente: git push</span>`);
+        }
+      }
+    }
+
+    // Quiz
+    function answerQuiz(btn, isCorrect) {
+      const siblings = btn.parentElement.querySelectorAll('.quiz-opt');
+      siblings.forEach(s => s.classList.remove('correct', 'wrong'));
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+      const totalCorrect = document.querySelectorAll('.quiz-opt.correct').length;
+      if (totalCorrect >= 3) markComplete(6);
+    }
+
+    // Modal & Certificado
+    function openModal(tabName) {
+      document.getElementById('mainModal').classList.add('open');
+      switchModalTab(tabName);
+    }
+
+    function closeModal() {
+      document.getElementById('mainModal').classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'mainModal') closeModal();
+    }
+
+    function switchModalTab(tabName) {
+      const isCert = tabName === 'cert';
+      document.getElementById('tab-cert-content').style.display = isCert ? 'block' : 'none';
+      document.getElementById('tab-cheat-content').style.display = isCert ? 'none' : 'block';
+      document.getElementById('tab-cert-btn').classList.toggle('active', isCert);
+      document.getElementById('tab-cheat-btn').classList.toggle('active', !isCert);
+    }
+
+    function syncCertName(val) {
+      const clean = val.trim() || 'Estudante de Tecnologia';
+      document.getElementById('certDisplayName').textContent = clean;
+      document.getElementById('studentNameInput').value = val;
+      document.getElementById('modalNameInput').value = val;
+    }
+
+    function generateCertificateFromInput() {
+      const input = document.getElementById('studentNameInput');
+      const name = input.value.trim();
+      if (!name) {
+        input.focus();
+        input.style.borderColor = '#ef4444';
+        return;
+      }
+      input.style.borderColor = '#eab308';
+      syncCertName(name);
+      markComplete(6);
+      openModal('cert');
+    }
+
+    // Geração e Download direto em PNG via HTML5 Canvas
+    function downloadCertificatePNG() {
+      const studentName = document.getElementById('certDisplayName').textContent.trim() || 'Estudante de Tecnologia';
+      const dateStr = document.getElementById('certDate').textContent;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1400;
+      canvas.height = 990;
+      const ctx = canvas.getContext('2d');
+
+      // Fundo papel creme
+      ctx.fillStyle = '#fffbeb';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Moldura dupla dourada
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(42, 42, canvas.width - 84, canvas.height - 84);
+
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(66, 66, canvas.width - 132, canvas.height - 132);
+
+      // Cabeçalho
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#b45309';
+      ctx.font = 'bold 24px Inter, Arial, sans-serif';
+      ctx.fillText('CERTIFICADO DE CONCLUSÃO • CURSO PRÁTICO', canvas.width / 2, 165);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 54px Inter, Arial, sans-serif';
+      ctx.fillText('Fluxo de Trabalho do Git & GitHub', canvas.width / 2, 240);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '26px Inter, Arial, sans-serif';
+      ctx.fillText('Certificamos que', canvas.width / 2, 325);
+
+      // Nome do aluno
+      ctx.fillStyle = '#1d4ed8';
+      ctx.font = '800 52px Inter, Arial, sans-serif';
+      ctx.fillText(studentName, canvas.width / 2, 415);
+
+      // Linha sob o nome
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(320, 440);
+      ctx.lineTo(1080, 440);
+      ctx.stroke();
+
+      // Descrição
+      ctx.fillStyle = '#334155';
+      ctx.font = '25px Inter, Arial, sans-serif';
+      ctx.fillText('concluiu com êxito o treinamento prático sobre controle de versão distribuído,', canvas.width / 2, 510);
+      ctx.fillText('dominando as 4 etapas do Git e os conceitos fundamentais do GitHub:', canvas.width / 2, 550);
+
+      // Pills das 4 etapas
+      const pills = ['1. git init', '2. git status & add', '3. git commit', '4. git push', '5. GitHub'];
+      const pillW = 208;
+      const gap = 18;
+      const startX = (canvas.width - (pills.length * pillW + (pills.length - 1) * gap)) / 2;
+
+      pills.forEach((label, i) => {
+        const x = startX + i * (pillW + gap);
+        const y = 610;
+        ctx.fillStyle = '#fef3c7';
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(x, y, pillW, 52, 26);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#92400e';
+        ctx.font = 'bold 20px monospace';
+        ctx.fillText(label, x + pillW / 2, y + 33);
+      });
+
+      // Rodapé do certificado
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(130, 760);
+      ctx.lineTo(1270, 760);
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 20px Inter, Arial, sans-serif';
+      ctx.fillText('Data de Emissão:', 130, 815);
+      ctx.font = '20px Inter, Arial, sans-serif';
+      ctx.fillText(dateStr, 130, 848);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#b45309';
+      ctx.font = 'bold 22px Inter, Arial, sans-serif';
+      ctx.fillText('★ SELO DE CONCLUSÃO VERIFICADO ★', canvas.width / 2, 832);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 20px Inter, Arial, sans-serif';
+      ctx.fillText('Código de Validação:', 1270, 815);
+      ctx.font = 'bold 20px monospace';
+      ctx.fillText(validationCode, 1270, 848);
+
+      // Dispara o download
+      const link = document.createElement('a');
+      link.download = `certificado-git-${studentName.toLowerCase().replace(/\s+/g, '-')}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+  </script>
+</body>
+</html>
